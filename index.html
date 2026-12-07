@@ -22,7 +22,18 @@ a{color:inherit;text-decoration:none}
 .pidhint .phb{flex:0 0 auto;background:var(--goldg);color:#2A1500;font-size:13px;font-weight:900;padding:4px 11px;border-radius:99px;line-height:1.5;white-space:nowrap}
 .gold{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 header{position:sticky;top:0;z-index:20;background:rgba(10,9,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;justify-content:space-between;height:62px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:62px;padding-block:7px}
+.logo{order:1}
+.hl{order:2}
+.tickwrap{order:3;flex:1 0 100%;overflow:hidden;border-top:1px solid var(--line);margin-top:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tick{display:flex;width:max-content;animation:tick 30s linear infinite}
+.tick:hover{animation-play-state:paused}
+.tk{display:flex;align-items:center;gap:22px;padding:5px 22px 5px 0;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.7}
+.tkb{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.tkp{color:var(--gold);letter-spacing:.6px}
+.tkd{color:rgba(255,200,61,.45);font-style:normal;font-size:11px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tick{animation:none!important;width:auto}.tick>.tk:nth-child(2){display:none}.tickwrap{-webkit-mask-image:none;mask-image:none}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px}
 .mark{height:44px;width:auto;border-radius:10px;box-shadow:0 0 14px rgba(255,200,61,.45)}
 .logo bdi{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -112,6 +123,8 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:30px 0 10px}
 .dock{position:fixed;inset:auto 0 0 0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,9,5,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .dock .btn{width:100%;background:linear-gradient(180deg,#3BE07A,#14A850);box-shadow:0 0 22px rgba(40,220,110,.5),0 6px 0 #0B7A38;color:#04210F;animation:none}
 @media(min-width:760px){
+nav{order:2}
+.hl{order:3}
 nav{display:flex}
 .hero{grid-template-columns:1fr 1fr;align-items:center;padding-top:44px;gap:40px}
 h1{font-size:50px}
@@ -231,11 +244,12 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 </defs></svg>
 <header><div class="wrap bar">
-<a class="logo" href="./"><img class="mark" src="logo-mark.jpg" alt="Abo Doaa"><bdi data-brand>Abo Doaa Store</bdi></a>
+<a class="logo" href="./" aria-label="Abo Doaa Store"><img class="mark" src="logo-mark.jpg" alt="Abo Doaa"></a>
 <nav><a href="./">الرئيسية</a><a href="./#games">الألعاب</a><a href="#pay">الدفع</a><a data-wa href="#">كلمنا على واتساب</a></nav>
 <div class="hl"><a class="btn p sm" data-wa href="#">اطلب الآن</a>
 <button class="mbtn" id="mbtn" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </div>
+<div class="tickwrap"><div class="tick"><div class="tk"><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi></div><div class="tk" aria-hidden="true"><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi></div></div></div>
 <div class="menu" id="menu" role="menu"><a href="./#games" id="m-shop">الشحن</a><a id="m-orders" href="#orders">سجل الطلبات</a><a id="m-support" data-support href="#" target="_blank" rel="noopener">الدعم الفني</a></div></header>
 <div class="ov" id="ov"><div class="ovb"><div class="ovh"><h2 class="gold">سجل الطلبات</h2><button class="ovx" id="ovx" aria-label="إغلاق">×</button></div><div id="ol"></div></div></div>
 <main id="top">
