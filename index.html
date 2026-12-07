@@ -71,6 +71,11 @@ h2{font-size:27px;font-weight:900;background:var(--goldg);-webkit-background-cli
 .pack b{display:block;font-size:17px}
 .pack span{font-weight:900;font-size:17px;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pack .pu{display:block;width:20px;height:20px;margin:6px auto 4px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,200,61,.35))}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.items:empty{display:none}
+.items .pack{padding:12px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.items .pack b{font-size:13px;line-height:1.45}
+.items .pack span{font-size:15px;display:block}
 label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px;color:var(--gold2)}
 input{width:100%;font:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#0C0A04;color:var(--ink);direction:rtl}
 input::placeholder{color:#7C6EA6}
@@ -248,18 +253,19 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <section id="shop" class="cols"><div><a class="back" href="./">← كل الألعاب</a>
 <div class="shopgrid"><div class="shop">
 <div class="gl"><div id="gart" class="gart"></div><h3 id="shop-title">فري فاير</h3><p style="color:var(--ink2);font-size:14px" id="shop-note"></p>
-<label style="margin-top:16px">1. طريقة الشحن (السعر بيختلف حسبها)</label>
+<label id="method-label" style="margin-top:16px">1. طريقة الشحن (السعر بيختلف حسبها)</label>
 <div class="mths" id="methods"></div></div><div class="gr">
 <label>2. اختار الباقة</label>
 <div class="packs" id="packs"></div>
+<div class="items" id="items"></div>
 <label for="pid" id="pid-label">Player ID</label>
 <input id="pid" inputmode="numeric" placeholder="اكتب الـ ID هنا">
 <label for="sid" id="sid-label" hidden>معرف الخادم</label>
 <input id="sid" inputmode="numeric" placeholder="اكتب معرف الخادم هنا" hidden>
 <p id="pid-hint" class="pidhint" hidden><span class="phb">مهم</span><span class="pht">هتبعت بيانات الأكونت على واتساب بعد الطلب</span></p>
-<label for="note">ملاحظات (اختياري)</label>
+<label for="note" id="note-label">ملاحظات (اختياري)</label>
 <input id="note" placeholder="أي حاجة تحب تقولهالنا">
-<div class="total"><span>الإجمالي <small id="tm" style="font-weight:500;color:var(--ink2)"></small></span><b id="total">-</b></div>
+<div class="total" id="total-row"><span>الإجمالي <small id="tm" style="font-weight:500;color:var(--ink2)"></small></span><b id="total">-</b></div>
 <button class="btn p" style="width:100%" id="send"><svg class="ico"><use href="#i-chat"/></svg> ابعت الطلب على واتساب</button>
 </div></div></div>
 </div></section></div>
@@ -360,8 +366,11 @@ const SITE = {
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",extraLabel:"معرف الخادم",packs:[
         {n:"14 💎",p:20},{n:"78+8 💎",p:90},{n:"156+16 💎",p:165},{n:"234+23 💎",p:235},
         {n:"310+34 💎",p:325},{n:"625+81 💎",p:595},{n:"1860+335 💎",p:1745},{n:"3099+589 💎",p:2920}]}] }
-    ,{ id:"mc", name:"Gangstar Mirage City", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-mc.jpg", pos:"center 40%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
-      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
+    ,{ id:"mc", name:"Gangstar Mirage City", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-mc.jpg", pos:"center 40%", note:"", desc:"باقات شحن لحسابك", formHidden:true,
+      items:[{n:"بطاقه المعركه الأساسية",p:450},{n:"بطاقه معركه VIP",p:760},{n:"ترقيه بطاقه",p:360}],
+      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[
+        {n:"60+60",p:65},{n:"300+300",p:270},{n:"680+680",p:525},
+        {n:"1280+1280",p:1020},{n:"3280+3280",p:2450},{n:"6480+6480",p:4880}]}] }
     ,{ id:"cod", name:"Call of Duty", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-cod.jpg", pos:"center 40%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
     ,{ id:"val", name:"Valorant", cat:"الكل", icon:"i-pad", color:"#0F1923", art:"art-val.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
@@ -390,7 +399,7 @@ document.title=SITE.brand+' | شحن ألعاب';
 const wa=t=>`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t)}`;
 document.querySelectorAll('[data-phone]').forEach(e=>e.textContent=SITE.phoneDisplay);
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa('السلام عليكم، عايز أشحن'));
-let cat=SITE.categories[0], mi=0, pack=0;
+let cat=SITE.categories[0], mi=0, pack=0, item=-1;
 const gid=new URLSearchParams(location.search).get('g');
 let game=SITE.games.find(g=>g.id===gid)||SITE.games[0];
 document.body.classList.add(SITE.games.some(g=>g.id===gid)?'gv':'home');
@@ -402,15 +411,19 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
  const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
+ const nof=!!game.formHidden;['method-label','methods','note-label','note','total-row','send'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=nof?'none':''});if(nof)['pid-label','pid','sid-label','sid','pid-hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
  $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b>${game.unitImg?`<img class="pu" src="${game.unitImg}" alt="" width="20" height="20">`:""}<span>${fmt(p.p)}</span></button>`).join('');
- document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;shop()});
- $('#total').textContent=none?SOON:fmt(m.packs[pack].p);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
+ document.querySelectorAll('#packs .pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;item=-1;shop()});
+ $('#items').innerHTML=(game.items||[]).map((it,i)=>`<button class="pack ${item===i?'on':''}" data-j="${i}"><b>${it.n}</b><span>${fmt(it.p)}</span></button>`).join('');
+ document.querySelectorAll('#items .pack').forEach(b=>b.onclick=()=>{item=+b.dataset.j;shop()});
+ const sel=item>=0?(game.items[item]||null):(m.packs[pack]||null);
+ $('#total').textContent=(none&&item<0)?SOON:fmt(sel?sel.p:0);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
 $('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
  const sid=(m.extraLabel?$('#sid').value.trim():'');if(m.extraLabel&&!sid){$('#sid').focus();$('#sid').style.borderColor='#d33';return}
- const p=m.packs[pack]||{n:'اسأل عن الباقات'};const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const sidLine=(m.extraLabel&&sid)?`\n${m.extraLabel}: ${sid}`:'';const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}${sidLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,sidLabel:m.extraLabel||'',sid:sid,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
+ const p=item>=0?(game.items[item]||{n:'اسأل عن الباقات'}):(m.packs[pack]||{n:'اسأل عن الباقات'});const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const sidLine=(m.extraLabel&&sid)?`\n${m.extraLabel}: ${sid}`:'';const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}${sidLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,sidLabel:m.extraLabel||'',sid:sid,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
 $('#pay-grid').innerHTML=SITE.payments.map(p=>`<div class="pm">${ic(p.icon)}${p.name}</div>`).join('');
 $('#tabs').style.display='none';grid();shop();
 /* ===== menu + order history (browser only, localStorage) ===== */
