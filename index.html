@@ -396,7 +396,7 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
- $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b>${p.n}</b><span>${fmt(p.p)}</span></button>`).join('');
+ $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b><span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;shop()});
  $('#total').textContent=none?SOON:fmt(m.packs[pack].p);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
 $('#send').onclick=()=>{const acct=/بالحساب/.test(game.methods[mi].name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
