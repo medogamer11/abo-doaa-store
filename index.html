@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,9,5,.9);backdrop-filt
 .tkb{font-size:15px;font-weight:900;letter-spacing:.5px;background:linear-gradient(180deg,#FFF6D0 0%,#FFD75E 42%,#F0A81E 72%,#C07C00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #7C5000) drop-shadow(0 1px 0 #634000) drop-shadow(0 1px 0 #4E3400) drop-shadow(0 1px 0 #3A2600)}
 .tkp{font-size:12px;font-weight:800;color:#FFD75E;text-shadow:0 1px 0 #6B4500,0 2px 0 #4A3000}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.tick{animation:none!important;width:auto}.tick>.tk:nth-child(2){display:none}.tickwrap{-webkit-mask-image:none;mask-image:none}}
+@media(prefers-reduced-motion:reduce){.tick{animation:none!important;width:auto}.tick>.tk~.tk{display:none}.tickwrap{-webkit-mask-image:none;mask-image:none}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px}
 .mark{height:44px;width:auto;border-radius:10px;box-shadow:0 0 14px rgba(255,200,61,.45)}
 .logo bdi{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
