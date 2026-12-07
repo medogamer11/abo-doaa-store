@@ -70,6 +70,7 @@ h2{font-size:27px;font-weight:900;background:var(--goldg);-webkit-background-cli
 .pack.on{border-color:var(--gold);background:rgba(255,200,61,.10);box-shadow:0 0 22px rgba(255,200,61,.5)}
 .pack b{display:block;font-size:17px}
 .pack span{font-weight:900;font-size:17px;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pack .pu{display:block;width:20px;height:20px;margin:6px auto 4px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,200,61,.35))}
 label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px;color:var(--gold2)}
 input{width:100%;font:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#0C0A04;color:var(--ink);direction:rtl}
 input::placeholder{color:#7C6EA6}
@@ -349,8 +350,10 @@ const SITE = {
       ] }
     ,{ id:"coc", name:"Clash of Clans", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-coc.jpg", pos:"center 30%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player Tag",packs:[]}] }
-    ,{ id:"aov", name:"عهد الأبطال", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-aov.jpg", pos:"center 40%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
-      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
+    ,{ id:"aov", name:"عهد الأبطال", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-aov.jpg", pos:"center 40%", note:"شحن بالـ ID", desc:"باقات شحن لحسابك", unitImg:"aov-scroll.png",
+      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",extraLabel:"معرف الخادم",packs:[
+        {n:"499+100",p:360},{n:"1499+300",p:900},{n:"2999+600",p:1810},
+        {n:"4999+1000",p:2985},{n:"9999+2000",p:5980},{n:"19999+4000",p:11960}]}] }
     ,{ id:"pes", name:"eFootball", cat:"الكل", icon:"i-pad", color:"#1B1FA8", art:"art-pes.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
     ,{ id:"ml", name:"Mobile Legends", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-ml.jpg", pos:"center 30%", note:"شحن بالـ ID", desc:"جواهر لحسابك",
@@ -402,7 +405,7 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
- $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b><span>${fmt(p.p)}</span></button>`).join('');
+ $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b>${game.unitImg?`<img class="pu" src="${game.unitImg}" alt="" width="20" height="20">`:""}<span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;shop()});
  $('#total').textContent=none?SOON:fmt(m.packs[pack].p);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
 $('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
