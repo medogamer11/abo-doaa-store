@@ -258,7 +258,7 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <div class="gl"><div id="gart" class="gart"></div><h3 id="shop-title">فري فاير</h3><p style="color:var(--ink2);font-size:14px" id="shop-note"></p>
 <label id="method-label" style="margin-top:16px">1. طريقة الشحن (السعر بيختلف حسبها)</label>
 <div class="mths" id="methods"></div></div><div class="gr">
-<label>2. اختار الباقة</label>
+<label id="packs-label">2. اختار الباقة</label>
 <div class="packs" id="packs"></div>
 <div class="items" id="items"></div>
 <label for="pid" id="pid-label">Player ID</label>
@@ -375,8 +375,11 @@ const SITE = {
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[
         {n:"60+60",p:65},{n:"300+300",p:270},{n:"680+680",p:525},
         {n:"1280+1280",p:1020},{n:"3280+3280",p:2450},{n:"6480+6480",p:4880}]}] }
-    ,{ id:"cod", name:"Call of Duty", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-cod.jpg", pos:"center 40%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
-      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
+    ,{ id:"cod", name:"Call of Duty", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-cod.jpg", pos:"center 40%", note:"", desc:"باقات CP لحسابك", formHidden:true, unitImg:"cod-cp.png", unitW:26, itemsCols:2,
+      items:[{n:"حزمة Battle Pass Premium",p:340},{n:"تذكرة المعركة المميزة",p:150}],
+      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[
+        {n:"80 CP",p:55},{n:"420 CP",p:260},{n:"880 CP",p:500},{n:"2400 CP",p:1230},
+        {n:"5000 CP",p:2350},{n:"10800 CP",p:4600},{n:"21600 CP",p:8850}]}] }
     ,{ id:"val", name:"Valorant", cat:"الكل", icon:"i-pad", color:"#0F1923", art:"art-val.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
     ,{ id:"rbx", name:"Roblox", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-rbx.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
@@ -415,7 +418,8 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
  const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
- const nof=!!game.formHidden;['method-label','methods','note-label','note','total-row','send'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=nof?'none':''});if(nof)['pid-label','pid','sid-label','sid','pid-hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+ const nof=!!game.formHidden;['method-label','methods','note-label','note','total-row','send'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=nof?'none':''});
+ const pl=document.getElementById('packs-label');if(pl)pl.textContent=nof?'اختار الباقة':'2. اختار الباقة';if(nof)['pid-label','pid','sid-label','sid','pid-hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
@@ -423,6 +427,8 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  document.querySelectorAll('#packs .pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;item=-1;shop()});
  $('#items').innerHTML=(game.items||[]).map((it,i)=>`<button class="pack ${it.img?'img ':''}${item===i?'on':''}" data-j="${i}"><b>${it.n}</b>${it.img?`<img class="pi" src="${it.img}" alt="">`:""}<span>${fmt(it.p)}</span></button>`).join('');
  document.querySelectorAll('#items .pack').forEach(b=>b.onclick=()=>{item=+b.dataset.j;shop()});
+ $('#items').style.gridTemplateColumns=game.itemsCols?`repeat(${game.itemsCols},1fr)`:'';
+ if(game.itemsCols)document.querySelectorAll('#items .pack').forEach(b=>b.style.gridColumn='span 1');
  const sel=item>=0?(game.items[item]||null):(m.packs[pack]||null);
  $('#total').textContent=(none&&item<0)?SOON:fmt(sel?sel.p:0);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
 $('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
