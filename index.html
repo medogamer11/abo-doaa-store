@@ -344,7 +344,7 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
  document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa('السلام عليكم، عايز أشحن'))}
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
- const acct=/بالحساب/.test(m.name);$('#pid-label').hidden=acct;$('#pid').hidden=acct;$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
+ const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
  $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b>${p.n}</b><span>${fmt(p.p)}</span></button>`).join('');
