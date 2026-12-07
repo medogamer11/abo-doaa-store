@@ -200,6 +200,7 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 .rvitem b{display:block;margin-top:4px;font-size:15px}
 .rvitem p{color:var(--ink2);font-size:14px;margin-top:4px;line-height:1.7}
 .rvitem .d{color:#8A7C50;font-size:12px;margin-top:8px}
+.rvthanks{color:var(--gold2);font-weight:900;font-size:14px;margin-top:10px;transition:opacity .6s}.rvthanks.fade{opacity:0}
 .rvempty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--r);padding:24px 18px;text-align:center;color:var(--ink2);font-weight:700}
 </style>
 </head>
@@ -266,14 +267,15 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <div class="rv">
 <div class="rvcard">
 <b class="rvt">قيّم تجربتك</b>
-<p class="rvn">اختار النجوم، اكتب سطر عن تجربتك، والتقييم هيوصلنا على واتساب.</p>
+<p class="rvn">اختار النجوم واكتب سطر عن تجربتك، وتقييمك هيظهر هنا تحت على طول.</p>
 <div class="stars" id="stars" role="radiogroup" aria-label="التقييم بالنجوم"></div>
 <label for="rv-name">اسمك (اختياري)</label>
 <input id="rv-name" placeholder="اسمك أو سيبها فاضية">
 <label for="rv-text">تقييمك</label>
 <textarea id="rv-text" rows="3" placeholder="اكتب تجربتك في سطر أو اتنين"></textarea>
 <p class="rve" id="rv-err" hidden>اختار النجوم واكتب تقييمك الأول.</p>
-<button class="btn p" id="rv-send" style="width:100%;margin-top:14px"><svg class="ico"><use href="#i-chat"/></svg> ابعت التقييم على واتساب</button>
+<button class="btn p" id="rv-send" style="width:100%;margin-top:14px">أضف تقييمك</button>
+<p class="rvthanks" id="rv-thanks" hidden>شكراً! تقييمك اتضاف</p>
 </div>
 <div class="rvlist" id="rv-list"></div>
 </div>
@@ -417,9 +419,25 @@ $('#ovx').onclick=closeO;$('#ov').onclick=e=>{if(e.target.id==='ov')closeO()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeO();closeM()}});
 if(location.hash==='#orders')openO();
 
-/* ===== reviews ===== */
-let rvStars=0;
+/* ===== reviews: published (reviews.json) + this visitor's own (localStorage) ===== */
+const RVKEY='abodoaa_reviews_v1';
+const getRV=()=>{try{const a=JSON.parse(localStorage.getItem(RVKEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveRV=a=>{try{localStorage.setItem(RVKEY,JSON.stringify(a.slice(0,20)))}catch(e){}};
+let rvStars=0, rvPub=[];
 const rvBox=$('#stars');
+function rvNorm(x){const st=Math.max(1,Math.min(5,Math.round(+x.stars||0)));const ts=+x.ts||(x.date?new Date(x.date).getTime():0)||0;return {name:String(x.name||'').trim(),stars:st,text:String(x.text||'').trim(),date:String(x.date||''),ts:ts}}
+function rvRender(){
+ const all=getRV().map(rvNorm).concat(rvPub.map(rvNorm)).filter(x=>x.text&&x.stars>0).sort((a,b)=>b.ts-a.ts);
+ const box=$('#rv-list'),avg=$('#rv-avg');
+ if(!all.length){box.innerHTML='<div class="rvempty">لسه مفيش تقييمات، كن أول واحد يقيّم</div>';avg.hidden=true;return}
+ const sum=all.reduce((a,x)=>a+x.stars,0);
+ avg.hidden=false;avg.textContent=`متوسط التقييم ${(sum/all.length).toFixed(1)} من 5 · ${all.length} تقييم`;
+ box.innerHTML=all.map(x=>{
+  const d=x.date?new Date(x.date):null;
+  const ds=d&&!isNaN(d)?d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):x.date;
+  return `<div class="rvitem"><div class="s">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</div>`+(x.name?`<b>${esc(x.name)}</b>`:'')+`<p>${esc(x.text)}</p>`+(ds?`<div class="d">${esc(ds)}</div>`:'')+'</div>';
+ }).join('');
+}
 if(rvBox){
  rvBox.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i} من 5" aria-checked="false" role="radio">★</button>`).join('');
  const paint=()=>rvBox.querySelectorAll('button').forEach(b=>{const on=+b.dataset.s<=rvStars;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
@@ -428,23 +446,14 @@ if(rvBox){
  $('#rv-send').onclick=()=>{
   const n=$('#rv-name').value.trim(),t=$('#rv-text').value.trim();
   if(!rvStars||t.length<3){$('#rv-err').hidden=false;return}
-  const s='★'.repeat(rvStars)+'☆'.repeat(5-rvStars);
-  const msg=`تقييم جديد من ${SITE.brand}\nالنجوم: ${s} (${rvStars} من 5)`+(n?`\nالاسم: ${n}`:'')+`\nالتقييم: ${t}`;
-  location.href=wa(msg);
+  $('#rv-err').hidden=true;
+  const a=getRV();a.unshift({name:n,stars:rvStars,text:t,date:new Date().toISOString().slice(0,10),ts:Date.now()});saveRV(a);
+  rvStars=0;paint();$('#rv-name').value='';$('#rv-text').value='';
+  rvRender();
+  const th=$('#rv-thanks');th.hidden=false;th.classList.remove('fade');
+  clearTimeout(window.__rvt);window.__rvt=setTimeout(()=>{th.classList.add('fade');setTimeout(()=>{th.hidden=true},700)},3200);
  };
- fetch('reviews.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
-  const arr=(Array.isArray(list)?list:[]).filter(x=>x&&+x.stars>0&&x.text);
-  const box=$('#rv-list'),avg=$('#rv-avg');
-  if(!arr.length){box.innerHTML='<div class="rvempty">لسه مفيش تقييمات، كن أول واحد يقيّم</div>';avg.hidden=true;return}
-  const sum=arr.reduce((a,x)=>a+Math.max(1,Math.min(5,Math.round(+x.stars))),0);
-  avg.hidden=false;avg.textContent=`متوسط التقييم ${(sum/arr.length).toFixed(1)} من 5 · ${arr.length} تقييم`;
-  box.innerHTML=arr.slice().reverse().map(x=>{
-   const st=Math.max(1,Math.min(5,Math.round(+x.stars)));
-   const d=x.date?new Date(x.date):null;
-   const ds=d&&!isNaN(d)?d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):(x.date||'');
-   return `<div class="rvitem"><div class="s">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div>`+(x.name?`<b>${esc(x.name)}</b>`:'')+`<p>${esc(x.text)}</p>`+(ds?`<div class="d">${esc(ds)}</div>`:'')+'</div>';
-  }).join('');
- }).catch(()=>{$('#rv-list').innerHTML='<div class="rvempty">لسه مفيش تقييمات، كن أول واحد يقيّم</div>'});
+ fetch('reviews.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{rvPub=(Array.isArray(list)?list:[]).map(rvNorm);rvRender()}).catch(()=>rvRender());
 }
 </script>
 </body>
