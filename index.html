@@ -71,7 +71,10 @@ h2{font-size:27px;font-weight:900;background:var(--goldg);-webkit-background-cli
 .pack b{display:block;font-size:17px}
 .pack span{font-weight:900;font-size:17px;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pack .pu{display:block;height:auto;margin:6px auto 4px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,200,61,.35))}
-.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.items{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 16px}
+.items .pack{grid-column:span 2}
+.items .pack.img{grid-column:span 3}
+.items .pack .pi{display:block;width:100%;height:auto;object-fit:contain;border-radius:8px}
 .items:empty{display:none}
 .items .pack{padding:12px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .items .pack b{font-size:13px;line-height:1.45}
@@ -367,7 +370,8 @@ const SITE = {
         {n:"14 💎",p:20},{n:"78+8 💎",p:90},{n:"156+16 💎",p:165},{n:"234+23 💎",p:235},
         {n:"310+34 💎",p:325},{n:"625+81 💎",p:595},{n:"1860+335 💎",p:1745},{n:"3099+589 💎",p:2920}]}] }
     ,{ id:"mc", name:"Gangstar Mirage City", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-mc.jpg", pos:"center 40%", note:"", desc:"باقات شحن لحسابك", formHidden:true, unitImg:"mc-gem.png", unitW:36,
-      items:[{n:"بطاقه المعركه الأساسية",p:450},{n:"بطاقه معركه VIP",p:760},{n:"ترقيه بطاقه",p:360}],
+      items:[{n:"بطاقه المعركه الأساسية",p:450},{n:"بطاقه معركه VIP",p:760},{n:"ترقيه بطاقه",p:360},
+        {n:"بطاقه اسبوعيه",p:65,img:"mc-weekly.jpg"},{n:"بطاقه شهريه",p:300,img:"mc-monthly.jpg"}],
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[
         {n:"60+60",p:65},{n:"300+300",p:270},{n:"680+680",p:525},
         {n:"1280+1280",p:1020},{n:"3280+3280",p:2450},{n:"6480+6480",p:4880}]}] }
@@ -417,7 +421,7 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
  $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b>${game.unitImg?`<img class="pu" src="${game.unitImg}" alt="" style="width:${game.unitW||20}px">`:""}<span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('#packs .pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;item=-1;shop()});
- $('#items').innerHTML=(game.items||[]).map((it,i)=>`<button class="pack ${item===i?'on':''}" data-j="${i}"><b>${it.n}</b><span>${fmt(it.p)}</span></button>`).join('');
+ $('#items').innerHTML=(game.items||[]).map((it,i)=>`<button class="pack ${it.img?'img ':''}${item===i?'on':''}" data-j="${i}"><b>${it.n}</b>${it.img?`<img class="pi" src="${it.img}" alt="">`:""}<span>${fmt(it.p)}</span></button>`).join('');
  document.querySelectorAll('#items .pack').forEach(b=>b.onclick=()=>{item=+b.dataset.j;shop()});
  const sel=item>=0?(game.items[item]||null):(m.packs[pack]||null);
  $('#total').textContent=(none&&item<0)?SOON:fmt(sel?sel.p:0);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
