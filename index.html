@@ -150,7 +150,7 @@ footer b{display:block;color:var(--ink);font-size:16px}
 @media(min-width:1000px){.wrap.two{max-width:1280px;display:grid;grid-template-columns:1.5fr 1fr;gap:34px;align-items:start}.two .games{grid-template-columns:repeat(3,1fr)}.two .cols{position:sticky;top:78px}.two .shopgrid{display:block!important;max-width:none!important;margin:0!important}.two .big{text-align:right}}
 .game h3{text-align:start}.en{unicode-bidi:isolate;line-height:1.25;overflow-wrap:anywhere}.game h3 .en{display:block;text-align:right}#shop-title{unicode-bidi:plaintext}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:900;margin:6px 0 14px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.home #shop{display:none}.gv .hero,.gv #games,.gv #how{display:none}.gv .contactbar{margin-top:20px}
+.home #shop{display:none}.gv .hero,.gv #games,.gv #how,.gv #reviews{display:none}.gv .contactbar{margin-top:20px}
 @media(min-width:1000px){.gv .wrap.two{display:block;max-width:680px}.home .wrap.two{display:block}.home .two .games{grid-template-columns:repeat(4,1fr)}.home .wrap.two{max-width:1080px}}
 .gart{display:none}@media(max-width:999px){.gart.has{display:block;width:92px;height:92px;border-radius:20px;background-size:cover;background-position:center;border:1px solid var(--line);margin:2px 0 12px}}
 @media(min-width:1000px){.gv .wrap.two{max-width:1160px}.gv .shop{display:grid;grid-template-columns:380px 1fr;gap:36px;align-items:start;padding:30px}.gv .gl{position:sticky;top:84px}.gv .gart{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:20px;background-size:cover;background-position:center;margin-bottom:18px;border:1px solid var(--line)}.gv .gart svg{width:72px;height:72px}.gv .shop h3{font-size:30px}.gv .packs{grid-template-columns:repeat(3,1fr)}}
@@ -180,6 +180,27 @@ footer b{display:block;color:var(--ink);font-size:16px}
 .oempty{text-align:center;color:var(--ink2);padding:26px 8px}
 .oclr{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;margin-top:4px}
 @media(min-width:1000px){.menu{left:max(12px,calc((100vw - 1080px)/2))}}
+/* ===== reviews ===== */
+.rv{display:grid;gap:16px}
+@media(min-width:900px){.rv{grid-template-columns:390px 1fr;align-items:start}}
+.rvcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.rvt{display:block;font-size:18px;font-weight:900;color:var(--gold2)}
+.rvn{color:var(--ink2);font-size:13px;margin:4px 0 6px}
+.stars{display:flex;gap:4px;margin:4px 0 2px}
+.stars button{border:0;background:none;font:inherit;font-size:34px;line-height:1;color:#4A3C14;cursor:pointer;padding:0 2px;transition:.15s}
+.stars button.on{color:var(--gold);text-shadow:0 0 14px rgba(255,200,61,.75)}
+.stars button:focus-visible{outline:2px solid var(--gold);border-radius:8px}
+textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#0C0A04;color:var(--ink);direction:rtl;resize:vertical;min-height:92px}
+textarea::placeholder{color:#7C6EA6}
+textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.35)}
+.rve{color:#FF8A8A;font-size:13px;font-weight:800;margin-top:8px}
+.rvlist{display:grid;gap:10px;align-content:start}
+.rvitem{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.rvitem .s{color:var(--gold);font-size:16px;letter-spacing:3px;filter:drop-shadow(0 0 8px rgba(255,200,61,.5))}
+.rvitem b{display:block;margin-top:4px;font-size:15px}
+.rvitem p{color:var(--ink2);font-size:14px;margin-top:4px;line-height:1.7}
+.rvitem .d{color:#8A7C50;font-size:12px;margin-top:8px}
+.rvempty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--r);padding:24px 18px;text-align:center;color:var(--ink2);font-weight:700}
 </style>
 </head>
 <body>
@@ -237,6 +258,26 @@ footer b{display:block;color:var(--ink);font-size:16px}
 <button class="btn p" style="width:100%" id="send"><svg class="ico"><use href="#i-chat"/></svg> ابعت الطلب على واتساب</button>
 </div></div></div>
 </div></section></div>
+<section id="reviews"><div class="wrap">
+<div class="sh"><div><h2 class="gold">تقييمات العملاء</h2><p id="rv-avg" hidden></p></div></div>
+<!-- التقييمات بتتقرا من ملف reviews.json. شكل التقييم:
+     {"name":"اسم العميل","stars":5,"text":"نص التقييم","date":"2026-12-07"}
+     عشان تضيف تقييم: ضيفه في المصفوفة في reviews.json واحفظ. لو مفيش تقييمات سيبها [] -->
+<div class="rv">
+<div class="rvcard">
+<b class="rvt">قيّم تجربتك</b>
+<p class="rvn">اختار النجوم، اكتب سطر عن تجربتك، والتقييم هيوصلنا على واتساب.</p>
+<div class="stars" id="stars" role="radiogroup" aria-label="التقييم بالنجوم"></div>
+<label for="rv-name">اسمك (اختياري)</label>
+<input id="rv-name" placeholder="اسمك أو سيبها فاضية">
+<label for="rv-text">تقييمك</label>
+<textarea id="rv-text" rows="3" placeholder="اكتب تجربتك في سطر أو اتنين"></textarea>
+<p class="rve" id="rv-err" hidden>اختار النجوم واكتب تقييمك الأول.</p>
+<button class="btn p" id="rv-send" style="width:100%;margin-top:14px"><svg class="ico"><use href="#i-chat"/></svg> ابعت التقييم على واتساب</button>
+</div>
+<div class="rvlist" id="rv-list"></div>
+</div>
+</div></section>
 <div class="wrap"><div class="contactbar"><div><b>عندك سؤال أو لعبة تانية؟</b><span>كلمنا مباشرة على واتساب</span></div><a class="btn wa" data-wa href="#">كلمنا على واتساب</a></div></div>
 <section id="how"><div class="wrap">
 <h2 class="big gold">كل اللي تحتاجه، بشكل واضح</h2>
@@ -375,6 +416,36 @@ document.querySelectorAll('[data-support]').forEach(a=>{a.href=wa('السلام 
 $('#ovx').onclick=closeO;$('#ov').onclick=e=>{if(e.target.id==='ov')closeO()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeO();closeM()}});
 if(location.hash==='#orders')openO();
+
+/* ===== reviews ===== */
+let rvStars=0;
+const rvBox=$('#stars');
+if(rvBox){
+ rvBox.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i} من 5" aria-checked="false" role="radio">★</button>`).join('');
+ const paint=()=>rvBox.querySelectorAll('button').forEach(b=>{const on=+b.dataset.s<=rvStars;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+ rvBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{rvStars=+b.dataset.s;paint();$('#rv-err').hidden=true});
+ paint();
+ $('#rv-send').onclick=()=>{
+  const n=$('#rv-name').value.trim(),t=$('#rv-text').value.trim();
+  if(!rvStars||t.length<3){$('#rv-err').hidden=false;return}
+  const s='★'.repeat(rvStars)+'☆'.repeat(5-rvStars);
+  const msg=`تقييم جديد من ${SITE.brand}\nالنجوم: ${s} (${rvStars} من 5)`+(n?`\nالاسم: ${n}`:'')+`\nالتقييم: ${t}`;
+  location.href=wa(msg);
+ };
+ fetch('reviews.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
+  const arr=(Array.isArray(list)?list:[]).filter(x=>x&&+x.stars>0&&x.text);
+  const box=$('#rv-list'),avg=$('#rv-avg');
+  if(!arr.length){box.innerHTML='<div class="rvempty">لسه مفيش تقييمات، كن أول واحد يقيّم</div>';avg.hidden=true;return}
+  const sum=arr.reduce((a,x)=>a+Math.max(1,Math.min(5,Math.round(+x.stars))),0);
+  avg.hidden=false;avg.textContent=`متوسط التقييم ${(sum/arr.length).toFixed(1)} من 5 · ${arr.length} تقييم`;
+  box.innerHTML=arr.slice().reverse().map(x=>{
+   const st=Math.max(1,Math.min(5,Math.round(+x.stars)));
+   const d=x.date?new Date(x.date):null;
+   const ds=d&&!isNaN(d)?d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):(x.date||'');
+   return `<div class="rvitem"><div class="s">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div>`+(x.name?`<b>${esc(x.name)}</b>`:'')+`<p>${esc(x.text)}</p>`+(ds?`<div class="d">${esc(ds)}</div>`:'')+'</div>';
+  }).join('');
+ }).catch(()=>{$('#rv-list').innerHTML='<div class="rvempty">لسه مفيش تقييمات، كن أول واحد يقيّم</div>'});
+}
 </script>
 </body>
 </html>
