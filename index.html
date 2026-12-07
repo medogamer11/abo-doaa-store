@@ -16,6 +16,7 @@ body{font-family:'Tajawal','Noto Kufi Arabic',sans-serif;background:linear-gradi
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 .ico{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pidhint{margin:8px 0 0;padding:11px 13px;border:1px solid rgba(255,200,61,.45);border-radius:12px;background:rgba(255,200,61,.08);color:var(--gold2);font-size:13px;line-height:1.7}
 .gold{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 header{position:sticky;top:0;z-index:20;background:rgba(10,9,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:62px}
@@ -227,6 +228,7 @@ footer b{display:block;color:var(--ink);font-size:16px}
 <div class="packs" id="packs"></div>
 <label for="pid" id="pid-label">Player ID</label>
 <input id="pid" inputmode="numeric" placeholder="اكتب الـ ID هنا">
+<p id="pid-hint" class="pidhint" hidden>هتبعت بيانات الأكونت على واتساب بعد الطلب</p>
 <label for="note">ملاحظات (اختياري)</label>
 <input id="note" placeholder="أي حاجة تحب تقولهالنا">
 <div class="total"><span>الإجمالي <small id="tm" style="font-weight:500;color:var(--ink2)"></small></span><b id="total">-</b></div>
@@ -342,13 +344,14 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
  document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa('السلام عليكم، عايز أشحن'))}
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
+ const acct=/بالحساب/.test(m.name);$('#pid-label').hidden=acct;$('#pid').hidden=acct;$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
  $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b>${p.n}</b><span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;shop()});
  $('#total').textContent=none?SOON:fmt(m.packs[pack].p);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
-$('#send').onclick=()=>{const id=$('#pid').value.trim();if(!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
- const m=game.methods[mi],p=m.packs[pack]||{n:'اسأل عن الباقات'};const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${m.idLabel}: ${id}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:m.idLabel,id:id,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
+$('#send').onclick=()=>{const acct=/بالحساب/.test(game.methods[mi].name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
+ const m=game.methods[mi],p=m.packs[pack]||{n:'اسأل عن الباقات'};const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
 $('#pay-grid').innerHTML=SITE.payments.map(p=>`<div class="pm">${ic(p.icon)}${p.name}</div>`).join('');
 $('#tabs').style.display='none';grid();shop();
 /* ===== menu + order history (browser only, localStorage) ===== */
@@ -356,7 +359,7 @@ const OK='abodoaa_orders_v1';
 const getO=()=>{try{return JSON.parse(localStorage.getItem(OK))||[]}catch(e){return[]}};
 const saveO=o=>{try{localStorage.setItem(OK,JSON.stringify(o.slice(0,50)))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderO(){const o=getO();$('#ol').innerHTML=o.length?o.map((x,i)=>`<div class="ord"><b><bdi dir="auto">${esc(x.game)}</bdi></b><p>${esc(x.method)} · ${esc(x.pack)}</p><p>السعر: ${esc(x.price)}</p><p>${esc(x.idLabel)}: <bdi dir="ltr">${esc(x.id)}</bdi></p>${x.note?`<p>ملاحظات: ${esc(x.note)}</p>`:''}<p>${new Date(x.t).toLocaleString('ar-EG')} · اتبعت على واتساب</p><div class="oa"><a href="${wa(x.msg)}">ابعته تاني على واتساب</a><a href="${wa('السلام عليكم، عايز أسأل عن طلبي: '+x.game+' - '+x.pack)}">اسأل عن الطلب</a></div></div>`).join('')+'<button class="oclr" id="oclr">مسح السجل من المتصفح</button>':'<div class="oempty">مفيش طلبات لسه.<br>أي طلب تبعته على واتساب من الموقع هيتسجل هنا على جهازك.</div>';
+function renderO(){const o=getO();$('#ol').innerHTML=o.length?o.map((x,i)=>`<div class="ord"><b><bdi dir="auto">${esc(x.game)}</bdi></b><p>${esc(x.method)} · ${esc(x.pack)}</p><p>السعر: ${esc(x.price)}</p><p>${esc(x.idLabel)}: <bdi dir="auto">${esc(x.id)}</bdi></p>${x.note?`<p>ملاحظات: ${esc(x.note)}</p>`:''}<p>${new Date(x.t).toLocaleString('ar-EG')} · اتبعت على واتساب</p><div class="oa"><a href="${wa(x.msg)}">ابعته تاني على واتساب</a><a href="${wa('السلام عليكم، عايز أسأل عن طلبي: '+x.game+' - '+x.pack)}">اسأل عن الطلب</a></div></div>`).join('')+'<button class="oclr" id="oclr">مسح السجل من المتصفح</button>':'<div class="oempty">مفيش طلبات لسه.<br>أي طلب تبعته على واتساب من الموقع هيتسجل هنا على جهازك.</div>';
  const c=$('#oclr');if(c)c.onclick=()=>{if(confirm('تمسح كل السجل من المتصفح؟')){saveO([]);renderO()}}}
 const menu=$('#menu'),mb=$('#mbtn');
 const closeM=()=>{menu.classList.remove('open');mb.setAttribute('aria-expanded','false')};
