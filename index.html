@@ -28,10 +28,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,9,5,.9);backdrop-filt
 .tickwrap{order:3;flex:1 0 100%;overflow:hidden;border-top:1px solid var(--line);margin-top:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 .tick{display:flex;width:max-content;animation:tick 30s linear infinite}
 .tick:hover{animation-play-state:paused}
-.tk{display:flex;align-items:center;gap:22px;padding:5px 22px 5px 0;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.7}
-.tkb{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
-.tkp{color:var(--gold);letter-spacing:.6px}
-.tkd{color:rgba(255,200,61,.45);font-style:normal;font-size:11px}
+.tk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 26px;white-space:nowrap;line-height:1.25}
+.tkb{font-size:15px;font-weight:900;letter-spacing:.5px;background:linear-gradient(180deg,#FFF6D0 0%,#FFD75E 42%,#F0A81E 72%,#C07C00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #7C5000) drop-shadow(0 1px 0 #634000) drop-shadow(0 1px 0 #4E3400) drop-shadow(0 1px 0 #3A2600)}
+.tkp{font-size:12px;font-weight:800;color:#FFD75E;text-shadow:0 1px 0 #6B4500,0 2px 0 #4A3000}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tick{animation:none!important;width:auto}.tick>.tk:nth-child(2){display:none}.tickwrap{-webkit-mask-image:none;mask-image:none}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px}
@@ -249,8 +248,7 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <div class="hl"><a class="btn p sm" data-wa href="#">اطلب الآن</a>
 <button class="mbtn" id="mbtn" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </div>
-<div class="tickwrap"><div class="tick"><div class="tk"><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi></div><div class="tk" aria-hidden="true"><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi><bdi data-brand class="tkb">Abo Doaa Store</bdi><i class="tkd">•</i><bdi dir="ltr" data-phone class="tkp">01013893736</bdi></div></div></div>
-<div class="menu" id="menu" role="menu"><a href="./#games" id="m-shop">الشحن</a><a id="m-orders" href="#orders">سجل الطلبات</a><a id="m-support" data-support href="#" target="_blank" rel="noopener">الدعم الفني</a></div></header>
+<div class="tickwrap"><div class="tick"><div class="tk"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div><div class="tk"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div><div class="tk"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div><div class="tk" aria-hidden="true"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div><div class="tk" aria-hidden="true"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div><div class="tk" aria-hidden="true"><bdi class="tkb" dir="ltr">Abo Doaa STOre</bdi><bdi class="tkp">رقمي 01013893736</bdi></div></div></div><div class="menu" id="menu" role="menu"><a href="./#games" id="m-shop">الشحن</a><a id="m-orders" href="#orders">سجل الطلبات</a><a id="m-support" data-support href="#" target="_blank" rel="noopener">الدعم الفني</a></div></header>
 <div class="ov" id="ov"><div class="ovb"><div class="ovh"><h2 class="gold">سجل الطلبات</h2><button class="ovx" id="ovx" aria-label="إغلاق">×</button></div><div id="ol"></div></div></div>
 <main id="top">
 <div class="wrap hero">
