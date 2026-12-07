@@ -18,6 +18,7 @@ a{color:inherit;text-decoration:none}
 .ico{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pidhint{display:flex;gap:10px;align-items:center;justify-content:flex-start;margin:16px 0 8px;padding:14px 16px;border:1px solid rgba(255,200,61,.55);border-radius:14px;background:linear-gradient(180deg,rgba(255,200,61,.16),rgba(255,200,61,.05));color:var(--gold2);font-size:clamp(18px,5vw,22px);font-weight:800;line-height:1.55;text-align:right;box-shadow:0 0 24px rgba(255,200,61,.14),0 0 0 1px rgba(255,200,61,.12) inset}
 .pidhint[hidden]{display:none}
+#sid-label[hidden],#sid[hidden]{display:none}
 .pidhint .phb{flex:0 0 auto;background:var(--goldg);color:#2A1500;font-size:13px;font-weight:900;padding:4px 11px;border-radius:99px;line-height:1.5;white-space:nowrap}
 .gold{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 header{position:sticky;top:0;z-index:20;background:rgba(10,9,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -252,6 +253,8 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 <div class="packs" id="packs"></div>
 <label for="pid" id="pid-label">Player ID</label>
 <input id="pid" inputmode="numeric" placeholder="اكتب الـ ID هنا">
+<label for="sid" id="sid-label" hidden>معرف الخادم</label>
+<input id="sid" inputmode="numeric" placeholder="اكتب معرف الخادم هنا" hidden>
 <p id="pid-hint" class="pidhint" hidden><span class="phb">مهم</span><span class="pht">هتبعت بيانات الأكونت على واتساب بعد الطلب</span></p>
 <label for="note">ملاحظات (اختياري)</label>
 <input id="note" placeholder="أي حاجة تحب تقولهالنا">
@@ -351,7 +354,7 @@ const SITE = {
     ,{ id:"pes", name:"eFootball", cat:"الكل", icon:"i-pad", color:"#1B1FA8", art:"art-pes.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
     ,{ id:"ml", name:"Mobile Legends", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-ml.jpg", pos:"center 30%", note:"شحن بالـ ID", desc:"جواهر لحسابك",
-      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[
+      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",extraLabel:"معرف الخادم",packs:[
         {n:"14 💎",p:20},{n:"78+8 💎",p:90},{n:"156+16 💎",p:165},{n:"234+23 💎",p:235},
         {n:"310+34 💎",p:325},{n:"625+81 💎",p:595},{n:"1860+335 💎",p:1745},{n:"3099+589 💎",p:2920}]}] }
     ,{ id:"mc", name:"Gangstar Mirage City", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-mc.jpg", pos:"center 40%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
@@ -396,13 +399,15 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
  const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
+ const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
  $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b><span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;shop()});
  $('#total').textContent=none?SOON:fmt(m.packs[pack].p);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
-$('#send').onclick=()=>{const acct=/بالحساب/.test(game.methods[mi].name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
- const m=game.methods[mi],p=m.packs[pack]||{n:'اسأل عن الباقات'};const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
+$('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
+ const sid=(m.extraLabel?$('#sid').value.trim():'');if(m.extraLabel&&!sid){$('#sid').focus();$('#sid').style.borderColor='#d33';return}
+ const p=m.packs[pack]||{n:'اسأل عن الباقات'};const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const sidLine=(m.extraLabel&&sid)?`\n${m.extraLabel}: ${sid}`:'';const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}${sidLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,sidLabel:m.extraLabel||'',sid:sid,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
 $('#pay-grid').innerHTML=SITE.payments.map(p=>`<div class="pm">${ic(p.icon)}${p.name}</div>`).join('');
 $('#tabs').style.display='none';grid();shop();
 /* ===== menu + order history (browser only, localStorage) ===== */
