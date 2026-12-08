@@ -400,6 +400,8 @@ const SITE = {
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
     ,{ id:"minecraft", name:"Minecraft", cat:"الكل", icon:"i-pad", color:"#4A3208", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
+    ,{ id:"tiktok", name:"TikTok", cat:"الكل", icon:"i-pad", color:"#0B0B12", art:"art-tiktok.jpg", pos:"center", note:"شحن بالحساب", desc:"الباقات هتتضاف قريبًا",
+      methods:[{name:"شحن بالحساب",idLabel:"اسم الحساب",idPlaceholder:"اكتب اسم حسابك على تيك توك",acctInput:true,packs:[]}] }
   ],
   payments: [
     { name:"فودافون كاش", icon:"i-phone" },
@@ -429,7 +431,7 @@ function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" hr
  document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa('السلام عليكم، عايز أشحن'))}
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
  $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
- const acct=/بالحساب/.test(m.name);$('#pid-label').style.display=acct?'none':'';$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
+ const acct=/بالحساب/.test(m.name)&&!m.acctInput;$('#pid-label').style.display=acct?'none':'';$('#pid').placeholder=m.idPlaceholder||'اكتب الـ ID هنا';$('#pid').setAttribute('inputmode',m.acctInput?'text':'numeric');$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
  const nof=!!game.formHidden;['method-label','methods','note-label','note','total-row','send'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=nof?'none':''});
  const pl=document.getElementById('packs-label');if(pl)pl.textContent=nof?'اختار الباقة':'2. اختار الباقة';if(nof)['pid-label','pid','sid-label','sid','pid-hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
@@ -443,7 +445,7 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  if(game.itemsCols)document.querySelectorAll('#items .pack').forEach(b=>b.style.gridColumn='span 1');
  const sel=item>=0?(game.items[item]||null):(m.packs[pack]||null);
  $('#total').textContent=(none&&item<0)?SOON:fmt(sel?sel.p:0);$('#tm').textContent='· '+m.name;$('#send').disabled=none;$('#send').style.opacity=none?.45:1;$('#send').style.pointerEvents=none?'none':'auto';if(none)$('#packs').innerHTML='<div class="gh" style="text-align:center;color:var(--ink2)">الباقات هتتضاف قريبًا</div>'}
-$('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name);const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
+$('#send').onclick=()=>{const m=game.methods[mi];const acct=/بالحساب/.test(m.name)&&!m.acctInput;const id=$('#pid').value.trim();if(!acct&&!id){$('#pid').focus();$('#pid').style.borderColor='#d33';return}
  const sid=(m.extraLabel?$('#sid').value.trim():'');if(m.extraLabel&&!sid){$('#sid').focus();$('#sid').style.borderColor='#d33';return}
  const p=item>=0?(game.items[item]||{n:'اسأل عن الباقات'}):(m.packs[pack]||{n:'اسأل عن الباقات'});const idLine=acct?'بيانات الأكونت: هتتبعت على واتساب بعد الطلب':m.idLabel+': '+id;const sidLine=(m.extraLabel&&sid)?`\n${m.extraLabel}: ${sid}`:'';const msg=`طلب جديد من ${SITE.brand}\nاللعبة: ${game.name}\nطريقة الشحن: ${m.name}\nالباقة: ${p.n}\nالسعر: ${hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب'}\n${idLine}${sidLine}`+($('#note').value?`\nملاحظات: ${$('#note').value}`:'');const o=getO();o.unshift({t:Date.now(),game:game.name,method:m.name,pack:p.n,price:hasP(p.p)?p.p+' '+SITE.currency:'هنأكده على واتساب',idLabel:acct?'بيانات الأكونت':m.idLabel,id:acct?'هتتبعت على واتساب بعد الطلب':id,sidLabel:m.extraLabel||'',sid:sid,note:$('#note').value||'',msg:msg});saveO(o);location.href=wa(msg)};
 $('#pay-grid').innerHTML=SITE.payments.map(p=>`<div class="pm">${ic(p.icon)}${p.name}</div>`).join('');
