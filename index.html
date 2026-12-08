@@ -267,7 +267,7 @@ textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 14px rgba(255,2
 </div></section>
 <section id="shop" class="cols"><div><a class="back" href="./">← كل الألعاب</a>
 <div class="shopgrid"><div class="shop">
-<div class="gl"><div id="gart" class="gart"></div><h3 id="shop-title">فري فاير</h3><p style="color:var(--ink2);font-size:14px" id="shop-note"></p>
+<div class="gl"><div id="gart" class="gart"></div><h3 id="shop-title">فري فاير</h3><p id="shop-sub" style="color:var(--gold);font-size:13px;font-weight:700;margin:2px 0 6px"></p><p style="color:var(--ink2);font-size:14px" id="shop-note"></p>
 <label id="method-label" style="margin-top:16px">1. طريقة الشحن (السعر بيختلف حسبها)</label>
 <div class="mths" id="methods"></div></div><div class="gr">
 <label id="packs-label">2. اختار الباقة</label>
@@ -375,8 +375,11 @@ const SITE = {
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",extraLabel:"معرف الخادم",packs:[
         {n:"499+100",p:360},{n:"1499+300",p:900},{n:"2999+600",p:1810},
         {n:"4999+1000",p:2985},{n:"9999+2000",p:5980},{n:"19999+4000",p:11960}]}] }
-    ,{ id:"pes", name:"eFootball", cat:"الكل", icon:"i-pad", color:"#1B1FA8", art:"art-pes.jpg", pos:"center 50%", note:"الباقات قريبًا", desc:"الباقات هتتضاف قريبًا",
-      methods:[{name:"شحن بالـ ID",idLabel:"Player ID",packs:[]}] }
+    ,{ id:"pes", name:"eFootball", cat:"الكل", icon:"i-pad", color:"#1B1FA8", art:"art-pes.jpg", pos:"center 50%", note:"شحن عبر حساب كونامي", desc:"عروض شحن الكوينز اندرويد", sub:"عروض شحن الكوينز اندرويد", unitImg:"efb-coin.png", unitW:26,
+      methods:[{name:"شحن عبر حساب كونامي",idLabel:"حساب كونامي",idPlaceholder:"اكتب إيميل حساب كونامي",acctInput:true,idInputMode:"email",packs:[
+        {n:"100 كوين",p:75},{n:"300 كوين",p:150},{n:"500 كوين",p:270},{n:"1000 كوين",p:480},
+        {n:"2000 كوين",p:900},{n:"3000 كوين",p:1350},{n:"5000 كوين",p:2000},{n:"10000 كوين",p:3600},
+        {n:"15000 كوين",p:5200}]}] }
     ,{ id:"ml", name:"Mobile Legends", cat:"الكل", icon:"i-pad", color:"#4A3208", art:"art-ml.jpg", pos:"center 30%", note:"شحن بالـ ID", desc:"جواهر لحسابك",
       methods:[{name:"شحن بالـ ID",idLabel:"Player ID",extraLabel:"معرف الخادم",packs:[
         {n:"14 💎",p:20},{n:"78+8 💎",p:90},{n:"156+16 💎",p:165},{n:"234+23 💎",p:235},
@@ -434,8 +437,8 @@ function tabs(){if(SITE.categories.length<2){$('#tabs').style.display='none';ret
 function grid(){$('#games-grid').innerHTML=SITE.games.map(g=>`<a class="game" href="?g=${g.id}"><div class="gi" style="background-color:${g.color};${g.art?`background-image:url(${g.art});${g.pos?`;background-position:${g.pos}`:""}${g.fit?`;background-size:${g.fit}`:""}`:''}">${g.art?'':ic(g.icon)}</div><h3><bdi dir="auto" class="en">${g.name}</bdi></h3><p>${g.desc||g.note}</p><span class="gbtn">اشحن الآن ←</span></a>`).join('');
  document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa('السلام عليكم، عايز أشحن'))}
 function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-title').textContent=game.name;$('#gart').style.cssText=`background-color:${game.color};`+(game.art?`background-image:url(${game.art})`:'');$('#gart').innerHTML=game.art?'':ic(game.icon);$('#gart').classList.toggle('has',!!game.art);$('#gart').style.backgroundPosition=game.pos||'';$('#gart').style.backgroundSize=game.fit||'';
- $('#shop-note').textContent=game.note;$('#pid-label').textContent=m.idLabel;
- const acct=/بالحساب/.test(m.name)&&!m.acctInput;$('#pid-label').style.display=acct?'none':'';$('#pid').placeholder=m.idPlaceholder||'اكتب الـ ID هنا';$('#pid').setAttribute('inputmode',m.acctInput?'text':'numeric');$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
+ $('#shop-note').textContent=game.note;$('#shop-sub').textContent=game.sub||'';$('#shop-sub').style.display=game.sub?'':'none';$('#pid-label').textContent=m.idLabel;
+ const acct=/بالحساب/.test(m.name)&&!m.acctInput;$('#pid-label').style.display=acct?'none':'';$('#pid').placeholder=m.idPlaceholder||'اكتب الـ ID هنا';$('#pid').setAttribute('inputmode',m.idInputMode||(m.acctInput?'text':'numeric'));$('#pid').style.display=acct?'none':'';$('#pid-hint').hidden=!acct;if(acct){$('#pid').value='';$('#pid').style.borderColor=''}
  const nof=!!game.formHidden;['method-label','methods','note-label','note','total-row','send'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=nof?'none':''});
  const pl=document.getElementById('packs-label');if(pl)pl.textContent=nof?'اختار الباقة':'2. اختار الباقة';if(nof)['pid-label','pid','sid-label','sid','pid-hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
