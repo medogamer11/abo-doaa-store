@@ -81,6 +81,8 @@ h2{font-size:27px;font-weight:900;background:var(--goldg);-webkit-background-cli
 .pack b{display:block;font-size:17px}
 .pack span{font-weight:900;font-size:17px;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pack .pu{display:block;height:auto;margin:6px auto 4px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,200,61,.35))}
+.pack .pkimg{display:block;width:100%;height:auto;margin:8px auto 4px;border-radius:10px}
+#packs .pack{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .items{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 16px}
 .items .pack{grid-column:span 2}
 .items .pack.img{grid-column:span 3}
@@ -341,7 +343,7 @@ const SITE = {
         { name:"شحن بالـ ID", idLabel:"Player ID", packs:[
           {n:"50 جوهرة",p:35},{n:"100 جوهرة",p:60},{n:"210 جوهرة",p:115},{n:"310 جوهرة",p:165},
           {n:"520 جوهرة",p:275},{n:"1060 جوهرة",p:530},{n:"2200 جوهرة",p:1100},
-          {n:"اشتراك أسبوعي",p:125},{n:"اشتراك شهري",p:550} ] },
+          {n:"اشتراك أسبوعي",p:125,img:"ff-weekly.jpg"},{n:"اشتراك شهري",p:550,img:"ff-monthly.jpg"} ] },
         { name:"شحن بالحساب", idLabel:"بيانات الحساب", packs:[
           {n:"100 جوهرة",p:50},{n:"200 جوهرة",p:100},{n:"310 جوهرة",p:135},{n:"520 جوهرة",p:200},
           {n:"1060 جوهرة",p:380},{n:"2180 جوهرة",p:760},{n:"5600 جوهرة",p:1780},
@@ -447,7 +449,7 @@ function shop(){const m=game.methods[mi];const none=!m.packs.length;$('#shop-tit
  const ex=m.extraLabel||'';$('#sid-label').hidden=!ex;$('#sid').hidden=!ex;$('#sid-label').style.display=ex?'':'none';$('#sid').style.display=ex?'':'none';if(!ex){$('#sid').value='';$('#sid').style.borderColor=''}
  $('#methods').innerHTML=game.methods.map((x,i)=>`<button class="mth ${i===mi?'on':''}" data-m="${i}"><i></i>${x.name}</button>`).join('');
  document.querySelectorAll('#methods .mth').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;pack=0;shop()});
- $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b>${game.unitImg?`<img class="pu" src="${game.unitImg}" alt="" style="width:${game.unitW||20}px">`:""}<span>${fmt(p.p)}</span></button>`).join('');
+ $('#packs').innerHTML=m.packs.map((p,i)=>(p.g&&(i===0||m.packs[i-1].g!==p.g)?`<div class="gh">${p.g}</div>`:'')+`<button class="pack ${i===pack?'on':''}" data-i="${i}"><b><bdi dir="auto">${p.n}</bdi></b>${p.img?`<img class="pkimg" src="${p.img}" alt="">`:""}${game.unitImg?`<img class="pu" src="${game.unitImg}" alt="" style="width:${game.unitW||20}px">`:""}<span>${fmt(p.p)}</span></button>`).join('');
  document.querySelectorAll('#packs .pack').forEach(b=>b.onclick=()=>{pack=+b.dataset.i;item=-1;shop()});
  $('#items').innerHTML=(game.items||[]).map((it,i)=>`<button class="pack ${it.img?'img ':''}${item===i?'on':''}" data-j="${i}"><b>${it.n}</b>${it.img?`<img class="pi" src="${it.img}" alt="">`:""}<span>${fmt(it.p)}</span></button>`).join('');
  document.querySelectorAll('#items .pack').forEach(b=>b.onclick=()=>{item=+b.dataset.j;shop()});
